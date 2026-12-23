@@ -1,0 +1,32 @@
+name: Publish APK Release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download built APK artifact
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh run download 51248084657 --repo M9638318/private-mide -n private-mind-debug-apk -D apk
+          ls -lh apk/
+          file apk/*
+
+      - name: Create Release with APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v1.0.0-apk \
+            --repo M9638318/private-mide \
+            --title "Private Mind Android Debug APK" \
+            --notes "编译生成的 Android Debug APK (arm64-v8a)" \
+            apk/app-debug.apk || \
+          gh release upload v1.0.0-apk apk/app-debug.apk --repo M9638318/private-mide --clobber
