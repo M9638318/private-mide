@@ -26,6 +26,10 @@ jobs:
           sed -i 's/minSdkVersion = 33/minSdkVersion = 26/' android/build.gradle
           echo "=== minSdkVersion after patch ==="
           grep -n "minSdkVersion" android/build.gradle
+          # Apply domestic mirror download support (China-friendly model downloads)
+          cp -r overrides/. ./
+          echo "=== Applied overrides ==="
+          ls -la utils/modelDownloadMirrors.ts store/modelStore.ts
 
       - name: Set up JDK 21
         uses: actions/setup-java@v4
@@ -91,9 +95,9 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           APK=android/app/build/outputs/apk/release/app-release.apk
-          gh release create v1.1.0-apk \
+          gh release create v1.2.0-apk \
             --repo M9638318/private-mide \
-            --title "Private Mind Android APK (minSdk 26, optimized)" \
-            --notes "Release 版：minSdk 26 (Android 8.0+)、arm64-v8a、R8 混淆与 .so 压缩，体积更小、兼容性更好" \
+            --title "Private Mind Android APK (国内镜像自动切换)" \
+            --notes "Release 版：minSdk 26、arm64-v8a、R8 混淆与 .so 压缩；模型下载自动探测 hf-mirror.com / hf-cdn.sufy.com 国内镜像，不可用时回退官方源" \
             "$APK" || \
-          gh release upload v1.1.0-apk "$APK" --repo M9638318/private-mide --clobber
+          gh release upload v1.2.0-apk "$APK" --repo M9638318/private-mide --clobber
